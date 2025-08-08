@@ -1,0 +1,17 @@
+apiVersion: dapr.io/v1alpha1
+kind: Component
+metadata:
+  name: mqtt-pubsub
+spec:
+  version: v1
+  type: pubsub.mqtt3
+  initTimeout: 60s
+  metadata:
+    - name: url
+      value: "tcp://localhost:1883"
+    - name: qos
+      value: "1"
+    - name: retain
+      value: "false"
+    - name: cleanSession
+      value: "true"
