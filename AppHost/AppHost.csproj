@@ -21,7 +21,14 @@
     </ItemGroup>
 
     <ItemGroup>
-        <None Update="$(SolutionDir)\AppHost\resources\**"  CopyToOutputDirectory="PreserveNewest"  />
+        <Content Include="resources\**\*.*">
+            <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+            <!-- Optional: show files in Solution Explorer under a virtual folder -->
+            <Link>resources\%(RecursiveDir)%(Filename)%(Extension)</Link>
+            <!-- Optional: also copy on publish
+            <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+            -->
+        </Content>
     </ItemGroup>
 
 </Project>

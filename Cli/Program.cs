@@ -6,7 +6,7 @@ using Microsoft.AspNetCore.Mvc;
 
 var hostBuilder = WebApplication.CreateBuilder(args);
 
-var contentPath = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location) 
+var executingPath = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location) 
      ?? throw new("Where am I?");
 
 hostBuilder.Logging.ClearProviders();
@@ -17,8 +17,8 @@ serviceCollection.AddDaprSidekick((daprSidekickOptions) =>
 {
     daprSidekickOptions.Sidecar = new()
     {
-        ComponentsDirectory = Path.Join(contentPath, "resources", "dapr"),
-        ResourcesDirectory = Path.Join(contentPath, "resources", "dapr"),
+        ComponentsDirectory = Path.Join(executingPath, "resources", "dapr"),
+        ResourcesDirectory = Path.Join(executingPath, "resources", "dapr"),
     };
 });
     
