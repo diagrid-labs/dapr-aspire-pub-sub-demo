@@ -24,8 +24,14 @@ host.MapPost(
         [FromBody] string message
     ) =>
     {
-        // note: We add the word "heart" here, just to modify the message a little.
-        await daprClient.PublishEventAsync("amqp-pubsub", "demo", $"Heart {message}");
+        var response = message switch
+        {
+            // note: We add the word "heart" here, just to modify the default message a little.
+            "Beat..." => $"Heart {message}",
+            _ => $"Received: {message}",
+        };
+
+        await daprClient.PublishEventAsync("amqp-pubsub", "demo", response);
     });
 
 host.Run();

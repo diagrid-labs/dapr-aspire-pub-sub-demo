@@ -1,11 +1,11 @@
-using System.Collections.Immutable;
 using System.Reflection;
 using AppHost;
 using Aspire.Hosting.Lifecycle;
 using CommunityToolkit.Aspire.Hosting.Dapr;
+using Microsoft.Extensions.DependencyInjection;
 using Projects;
 
-var executingPath = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location) 
+var executingPath = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location)
     ?? throw new("Where am I?");
 
 var builder = DistributedApplication.CreateBuilder(args);
@@ -16,7 +16,7 @@ builder.Services.AddLifecycleHook<FlowDaprSidecarAnnotations>();
 
 var mqtt = builder
     .AddContainer("mqtt", "eclipse-mosquitto")
-    .WithBindMount(Path.Join(executingPath, "resources", "mosquitto", "config"), "/mosquitto/config")
+    .WithBindMount(Path.Join("resources", "mosquitto", "config"), "/mosquitto/config")
     .WithVolume("dapr-aspire-demo-mqtt", "/mosquitto/data")
     .WithEndpoint(1883, 1883);
 
@@ -34,10 +34,62 @@ var eventReceiver = builder
     .WithDaprSidecar(new DaprSidecarOptions
     {
         LogLevel = "debug",
-        ResourcesPaths = new[] { Path.Join(executingPath, "resources", "dapr") }.ToImmutableSortedSet(),
+        ResourcesPaths = [ Path.Join(executingPath, "resources", "dapr") ],
     })
     .WaitFor(mqtt)
     .WaitFor(amqp)
 ;
+
+var data = "Dapr is awesome!";
+
+builder
+    .AddExecutable("message-sender", "dapr", builder.AppHostDirectory)
+    .WithExplicitStart()
+    .WithArgs((context) =>
+    {
+        context.Args.Add("publish");
+        context.Args.Add("--publish-app-id");
+        context.Args.Add("event-receiver");
+        context.Args.Add("--topic");
+        context.Args.Add("demo");
+        context.Args.Add("--pubsub");
+        context.Args.Add("mqtt-pubsub");
+        context.Args.Add("--data");
+        context.Args.Add(data);
+    })
+    .WithCommand("send-message", "Publish message", 
+        async (context) =>
+        {
+            #pragma warning disable ASPIREINTERACTION001
+            var interactionService = context.ServiceProvider.GetRequiredService<IInteractionService>();
+            var resourceCommandService = context.ServiceProvider.GetRequiredService<ResourceCommandService>();
+            
+            var result = await interactionService.PromptInputsAsync("Publish Message",
+                "Enter a message to send",
+                [
+                    new()
+                    {
+                        Label = "Message",
+                        InputType = InputType.Text,
+                        Value = data,
+                    },
+                ],
+                cancellationToken: context.CancellationToken
+            );
+
+            if (result.Canceled) return CommandResults.Success();
+
+            data = result.Data[0].Value;
+            
+            return await resourceCommandService.ExecuteCommandAsync(context.ResourceName, "resource-start");
+        },
+        new()
+        {
+            IconName = "Send",
+            IconVariant = IconVariant.Regular,
+            IsHighlighted = true,
+        }
+    );
+    
 
 builder.Build().Run();

@@ -10,7 +10,7 @@ public class HeartBeatBackgroundService(DaprClient daprClient, Messages messages
         {
             try
             {
-                var numberOfMessages = 20;
+                var numberOfMessages = 5;
                 var message = "Beat...";
                 
                 for (var i = 0; i < numberOfMessages; i++)
@@ -23,7 +23,7 @@ public class HeartBeatBackgroundService(DaprClient daprClient, Messages messages
                 messages.Channel.Writer.TryWrite(new InMessage($"Waiting for Dapr..."));
             }
 
-            await Task.Delay(5000, stoppingToken);
+            await Task.Delay(10 * 1000, stoppingToken);
         }
     }
 }
