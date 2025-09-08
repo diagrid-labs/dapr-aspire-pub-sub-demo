@@ -18,7 +18,8 @@ var mqtt = builder
     .AddContainer("mqtt", "eclipse-mosquitto")
     .WithBindMount(Path.Join("resources", "mosquitto", "config"), "/mosquitto/config")
     .WithVolume("dapr-aspire-demo-mqtt", "/mosquitto/data")
-    .WithEndpoint(1883, 1883);
+    .WithEndpoint(1883, 1883)
+;
 
 var amqpUsername = builder.AddParameter("amqp-username", "demo");
 var amqpPassword = builder.AddParameter("amqp-password", "demo");
@@ -57,7 +58,9 @@ builder
         context.Args.Add("--data");
         context.Args.Add(data);
     })
-    .WithCommand("send-message", "Publish message", 
+    .WithCommand(
+        "send-message", 
+        "Publish message", 
         async (context) =>
         {
             #pragma warning disable ASPIREINTERACTION001
@@ -89,7 +92,7 @@ builder
             IconVariant = IconVariant.Regular,
             IsHighlighted = true,
         }
-    );
+    )
+;
     
-
 builder.Build().Run();
