@@ -1,0 +1,48 @@
+{
+  "vhosts": [
+    { "name": "/" }
+  ],
+  "users": [
+    {
+      "name": "demo",
+      "password": "demo",
+      "tags": "administrator"
+    }
+  ],
+  "permissions": [
+    {
+      "user": "demo",
+      "vhost": "/",
+      "configure": ".*",
+      "write": ".*",
+      "read": ".*"
+    }
+  ],
+  "queues": [
+    {
+      "name": "demo",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false
+    }
+  ],
+  "exchanges": [
+    {
+      "name": "demo",
+      "vhost": "/",
+      "type": "fanout",
+      "durable": true,
+      "auto_delete": true,
+      "internal": false
+    }
+  ],
+  "bindings": [
+    {
+      "source": "demo",
+      "vhost": "/",
+      "destination": "demo",
+      "destination_type": "queue",
+      "routing_key": "demo"
+    }
+  ]
+}

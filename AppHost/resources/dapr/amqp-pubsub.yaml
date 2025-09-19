@@ -1,3 +1,4 @@
+# see: https://docs.dapr.io/reference/components-reference/supported-pubsub/setup-rabbitmq/
 apiVersion: dapr.io/v1alpha1
 kind: Component
 metadata:
@@ -10,3 +11,13 @@ spec:
       value: "amqp://demo:demo@localhost:5672"
     - name: protocol
       value: amqp
+    - name: deleteWhenUnused
+      value: "false"
+    - name: durable
+      value: "true"
+    - name: deliveryMode
+      value: "2"
+    - name: autoAck
+      value: "false"
+    - name: exchangeKind
+      value: "fanout"

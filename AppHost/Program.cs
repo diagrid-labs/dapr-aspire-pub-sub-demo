@@ -17,7 +17,8 @@ builder.Services.AddLifecycleHook<FlowDaprSidecarAnnotations>();
 var mqtt = builder
     .AddContainer("mqtt", "eclipse-mosquitto")
     .WithBindMount(Path.Join("resources", "mosquitto", "config"), "/mosquitto/config")
-    .WithVolume("dapr-aspire-demo-mqtt", "/mosquitto/data")
+    // note: Uncomment to persist between restarts.
+    // .WithVolume("dapr-aspire-demo-mqtt", "/mosquitto/data")
     .WithEndpoint(1883, 1883)
 ;
 
@@ -25,7 +26,10 @@ var amqpUsername = builder.AddParameter("amqp-username", "demo");
 var amqpPassword = builder.AddParameter("amqp-password", "demo");
 var amqp = builder
     .AddRabbitMQ("amqp", amqpUsername, amqpPassword, port: 5672)
-    .WithDataVolume("dapr-aspire-demo-amqp")
+    .WithBindMount(Path.Join("resources", "rabbitmq", "definitions.json"), "/opt/definitions.json")
+    .WithBindMount(Path.Join("resources", "rabbitmq", "rabbitmq.config"), "/etc/rabbitmq/rabbitmq.config")
+    // note: Uncomment to persist between restarts.
+    // .WithDataVolume("dapr-aspire-demo-amqp")
     .WithManagementPlugin()
 ;
 

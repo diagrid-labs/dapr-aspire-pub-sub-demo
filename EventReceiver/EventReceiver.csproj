@@ -9,9 +9,9 @@
     </PropertyGroup>
 
     <ItemGroup>
-        <PackageReference Include="Dapr.AspNetCore" Version="1.15.4" />
-        <PackageReference Include="Dapr.Messaging" Version="1.15.4" />
-        <PackageReference Include="Microsoft.Extensions.Hosting" Version="9.0.8" />
+        <PackageReference Include="Dapr.AspNetCore" Version="1.16.0" />
+        <PackageReference Include="Dapr.Messaging" Version="1.16.0" />
+        <PackageReference Include="Microsoft.Extensions.Hosting" Version="9.0.9" />
     </ItemGroup>
 
     <ItemGroup>

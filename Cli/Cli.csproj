@@ -8,11 +8,11 @@
     </PropertyGroup>
     
     <ItemGroup>
-      <PackageReference Include="Dapr.AspNetCore" Version="1.15.4" />
-      <PackageReference Include="Dapr.Messaging" Version="1.15.4" />
+      <PackageReference Include="Dapr.AspNetCore" Version="1.16.0" />
+      <PackageReference Include="Dapr.Messaging" Version="1.16.0" />
       <PackageReference Include="Extensions.Hosting" Version="2.3.0" />
       <PackageReference Include="Man.Dapr.Sidekick.AspNetCore" Version="1.2.2" />
-      <PackageReference Include="Spectre.Console" Version="0.50.0" />
+      <PackageReference Include="Spectre.Console" Version="0.51.1" />
     </ItemGroup>
 
     <ItemGroup>
