@@ -1,7 +1,7 @@
 # Dapr Aspire PubSub Demo - CLI
 
 This project contains a simple CLI app which makes use of the [Dapr Sidekick](https://github.com/man-group/dapr-sidekick-dotnet)
-project to demonstrate another way of configuring your projects to use Dapr.
+package to demonstrate another way of configuring your applications to use Dapr.
 
 It fulfils the same purpose as the "Publish message" button found in the Aspire dashboard, but as a 
 standalone application that will queue messages at an interval.
