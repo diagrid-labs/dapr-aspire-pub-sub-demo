@@ -1,0 +1,53 @@
+# Calls the shared reusable workflows in diagrid-labs/.github (see ci/README.md there).
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    - cron: "17 6 * * 1" # Mondays 06:17 UTC
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    uses: diagrid-labs/.github/.github/workflows/dotnet-build-test.yml@v1
+    with:
+      build-targets: |
+        Dapr Aspire PubSub Demo.sln
+      # The AppHost smoke test needs Docker and Dapr, so it runs in the smoke job instead.
+      test-projects: |
+        tests/EventReceiver.Tests/EventReceiver.Tests.csproj
+        tests/Cli.Tests/Cli.Tests.csproj
+
+  smoke:
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Starts the AppHost through DistributedApplicationTestingBuilder, publishes the
+          # demo message and checks that EventReceiver handled it.
+          - name: apphost-test
+            command: dotnet test --project tests/AppHost.SmokeTests
+            aspire-cli: "13.6.5"
+          # Runs `aspire run` with the pinned Aspire CLI and waits for every resource to be healthy.
+          - name: aspire-run
+            command: .ci-shared/ci/aspire-run-check.sh AppHost/AppHost.csproj 300
+            aspire-cli: "13.6.5"
+    name: smoke (${{ matrix.name }})
+    uses: diagrid-labs/.github/.github/workflows/dapr-smoke.yml@v1
+    with:
+      smoke-command: ${{ matrix.command }}
+      dapr-runtime-version: "1.19.2"
+      aspire-cli-version: ${{ matrix.aspire-cli }}
+
+  notify:
+    needs: [build, smoke]
+    if: failure() && github.event_name == 'schedule'
+    permissions:
+      issues: write
+    uses: diagrid-labs/.github/.github/workflows/notify-scheduled-failure.yml@v1
