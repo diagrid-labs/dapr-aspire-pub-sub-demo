@@ -16,6 +16,10 @@
     </ItemGroup>
 
     <ItemGroup>
+        <InternalsVisibleTo Include="Cli.Tests" />
+    </ItemGroup>
+
+    <ItemGroup>
         <Content Include="..\AppHost\resources\**\*.*">
             <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
             <!-- Optional: show files in Solution Explorer under a virtual folder -->

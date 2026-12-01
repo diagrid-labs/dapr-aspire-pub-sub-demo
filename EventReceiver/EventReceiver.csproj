@@ -15,6 +15,10 @@
     </ItemGroup>
 
     <ItemGroup>
+      <InternalsVisibleTo Include="EventReceiver.Tests" />
+    </ItemGroup>
+
+    <ItemGroup>
       <ProjectReference Include="..\ServiceDefaults\ServiceDefaults.csproj" />
     </ItemGroup>
 </Project>
