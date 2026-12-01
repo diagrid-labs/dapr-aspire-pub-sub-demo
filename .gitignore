@@ -482,3 +482,6 @@ $RECYCLE.BIN/
 
 # Vim temporary swap files
 *.swp
+
+# Shared CI scripts, checked out by the CI workflow
+.ci-shared/

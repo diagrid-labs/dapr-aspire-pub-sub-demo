@@ -48,7 +48,7 @@ var eventReceiver = builder
 
 var data = "Dapr is awesome!";
 
-var messageSender = builder
+builder
     .AddExecutable("message-sender", "dapr", builder.AppHostDirectory)
     .WithExplicitStart()
     .WithArgs((context) =>
@@ -100,18 +100,5 @@ var messageSender = builder
         }
     )
 ;
-
-// note: message-sender only runs when someone clicks "Publish message", so it stays NotStarted.
-// CI (DEMO_CI=true, set by the shared smoke workflow) waits for every visible resource to be
-// running, so hide it there. It stays startable through its command.
-if (Environment.GetEnvironmentVariable("DEMO_CI") == "true")
-{
-    messageSender.WithInitialState(new()
-    {
-        ResourceType = "Executable",
-        Properties = [],
-        IsHidden = true,
-    });
-}
 
 builder.Build().Run();
