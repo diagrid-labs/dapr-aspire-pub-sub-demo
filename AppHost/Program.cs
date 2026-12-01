@@ -12,10 +12,10 @@ var builder = DistributedApplication.CreateBuilder(args);
 
 builder.AddDapr();
 
-builder.Services.AddLifecycleHook<FlowDaprSidecarAnnotations>();
+builder.Services.AddEventingSubscriber<FlowDaprSidecarAnnotations>();
 
 var mqtt = builder
-    .AddContainer("mqtt", "eclipse-mosquitto")
+    .AddContainer("mqtt", "eclipse-mosquitto", "2.0.23")
     .WithBindMount(Path.Join("resources", "mosquitto", "config"), "/mosquitto/config")
     // note: Uncomment to persist between restarts.
     // .WithVolume("dapr-aspire-demo-mqtt", "/mosquitto/data")
@@ -26,6 +26,7 @@ var amqpUsername = builder.AddParameter("amqp-username", "demo");
 var amqpPassword = builder.AddParameter("amqp-password", "demo");
 var amqp = builder
     .AddRabbitMQ("amqp", amqpUsername, amqpPassword, port: 5672)
+    .WithImageTag("4.1.8")
     .WithBindMount(Path.Join("resources", "rabbitmq", "definitions.json"), "/opt/definitions.json")
     .WithBindMount(Path.Join("resources", "rabbitmq", "rabbitmq.config"), "/etc/rabbitmq/rabbitmq.config")
     // note: Uncomment to persist between restarts.
@@ -68,14 +69,15 @@ builder
         async (context) =>
         {
             #pragma warning disable ASPIREINTERACTION001
-            var interactionService = context.ServiceProvider.GetRequiredService<IInteractionService>();
-            var resourceCommandService = context.ServiceProvider.GetRequiredService<ResourceCommandService>();
+            var interactionService = context.Services.GetRequiredService<IInteractionService>();
+            var resourceCommandService = context.Services.GetRequiredService<ResourceCommandService>();
             
             var result = await interactionService.PromptInputsAsync("Publish Message",
                 "Enter a message to send",
                 [
                     new()
                     {
+                        Name = "message",
                         Label = "Message",
                         InputType = InputType.Text,
                         Value = data,
