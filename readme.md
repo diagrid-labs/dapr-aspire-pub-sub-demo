@@ -13,10 +13,38 @@ There are two applications, an event receiver and a cli.
 
 ## Prerequisites
 
-- [.NET 9 SDK](https://dotnet.microsoft.com/download/dotnet/9.0)
-- [.NET Aspire workload](https://learn.microsoft.com/en-us/dotnet/aspire/fundamentals/setup-tooling) (Aspire AppHost SDK 9.4)
+- [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) (the `global.json` pins 10.0.400 or a later 10.0 patch)
 - [Docker Desktop](https://www.docker.com/products/docker-desktop/) — Aspire provisions Mosquitto and RabbitMQ as containers.
-- [Dapr CLI](https://docs.dapr.io/getting-started/install-dapr-cli/) (initialized via `dapr init`)
+- [Dapr CLI](https://docs.dapr.io/getting-started/install-dapr-cli/) 1.19 with Dapr runtime 1.19.2 (see below)
+- The Aspire CLI 13.6.5 (see below). The demo uses Aspire 13.x packages, so don't install the 17.x CLI.
+
+### Dapr runtime 1.19.2
+
+If you have an older Dapr runtime initialized (for example 1.16 from an earlier demo), remove it first:
+
+```
+dapr uninstall
+dapr init --runtime-version 1.19.2
+dapr --version
+```
+
+`dapr --version` must show `Runtime version: 1.19.2`.
+
+### Aspire CLI 13.6.5
+
+Install exactly this version (macOS and Linux):
+
+```
+curl -fsSL https://aka.ms/aspire/get/install.sh | bash -s -- --version 13.6.5
+```
+
+On Windows (PowerShell):
+
+```
+iex "& { $(irm https://aka.ms/aspire/get/install.ps1) } -Version 13.6.5"
+```
+
+Check it with `aspire --version`, which must show `13.6.5`. If you already have a newer Aspire CLI, run the command above again to replace it.
 
 ## Running the demo
 
@@ -26,10 +54,30 @@ You can try out the demo by running the following at the root of the repo:
 dotnet run --project AppHost
 ```
 
+Or, with the Aspire CLI:
+
+```
+aspire run
+```
+
 In a separate console, run the following:
 
 ```
 dotnet run --project Cli
+```
+
+## Tests
+
+```
+dotnet test --project tests/EventReceiver.Tests
+dotnet test --project tests/Cli.Tests
+```
+
+`tests/AppHost.SmokeTests` starts the whole AppHost (Docker and Dapr are needed), publishes the `demo` message
+through the `message-sender` resource and checks that the event receiver got it:
+
+```
+dotnet test --project tests/AppHost.SmokeTests
 ```
 
 ## Project structure
@@ -38,6 +86,7 @@ dotnet run --project Cli
 - `EventReceiver/` — Service that subscribes to the MQTT pub/sub and re-publishes to the AMQP pub/sub via Dapr.
 - `Cli/` — Console app that publishes MQTT events and listens for AMQP results.
 - `ServiceDefaults/` — Shared Aspire service defaults.
+- `tests/` — Unit tests for the event receiver and the CLI, and the AppHost smoke test.
 - `Dapr Aspire PubSub Demo.sln` — Solution file.
 
 ---

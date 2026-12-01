@@ -1,0 +1,39 @@
+version: 2
+updates:
+  # One entry is enough: central package management keeps every version in
+  # Directory.Packages.props at the repo root. Aspire.AppHost.Sdk is versioned in
+  # AppHost/AppHost.csproj, so that folder is listed too.
+  - package-ecosystem: nuget
+    directories:
+      - "/"
+      - "/AppHost"
+    schedule:
+      interval: weekly
+    groups:
+      dapr:
+        patterns:
+          - "Dapr.*"
+      aspire:
+        patterns:
+          - "Aspire.*"
+          - "CommunityToolkit.Aspire.*"
+    ignore:
+      # Aspire stays on 13.x until the CommunityToolkit Dapr integration is stable on 17,
+      # and CI pins the Aspire CLI to 13.6.5.
+      - dependency-name: "Aspire.*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "Aspire.AppHost.Sdk"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "CommunityToolkit.Aspire.*"
+        update-types: ["version-update:semver-major"]
+      # The ASP.NET Core test host and the Microsoft.Extensions packages follow the target
+      # framework (net10.0). 11.x needs net11.0.
+      - dependency-name: "Microsoft.AspNetCore.Mvc.Testing"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "Microsoft.Extensions.*"
+        update-types: ["version-update:semver-major"]
+
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: weekly
