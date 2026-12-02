@@ -66,6 +66,41 @@ In a separate console, run the following:
 dotnet run --project Cli
 ```
 
+## Inspect the apps with the Dapr Dev Dashboard
+
+The [Dapr Dev Dashboard](https://github.com/diagridio/dev-dashboard) is a local dev tool that shows the Dapr apps running on your machine. Look at the `event-receiver` app that the AppHost starts and its subscription to the `demo` topic on `mqtt-pubsub`.
+
+Install it on macOS or Linux:
+
+```sh
+curl -sSL https://raw.githubusercontent.com/diagridio/dev-dashboard/main/scripts/install.sh | sh
+```
+
+Or on Windows (PowerShell):
+
+```powershell
+iwr -useb https://raw.githubusercontent.com/diagridio/dev-dashboard/main/scripts/install.ps1 | iex
+```
+
+Start it while the demo is running:
+
+```sh
+diagrid-dev-dashboard
+```
+
+It opens your browser at `http://localhost:9090`.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/diagridio/dev-dashboard/main/docs/images/subscriptions-dark.png">
+  <img alt="Dapr Dev Dashboard: subscriptions" src="https://raw.githubusercontent.com/diagridio/dev-dashboard/main/docs/images/subscriptions-light.png">
+</picture>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/diagridio/dev-dashboard/main/docs/images/applications-dark.png">
+  <img alt="Dapr Dev Dashboard: applications" src="https://raw.githubusercontent.com/diagridio/dev-dashboard/main/docs/images/applications-light.png">
+</picture>
+
+
 ## Tests
 
 ```
